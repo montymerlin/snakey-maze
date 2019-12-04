@@ -19,7 +19,7 @@ DARKGREEN = (70, 180, 80)
 RED = (255, 0, 0)
 
 # Open a new window
-ScreenSize = (800, 500)
+ScreenSize = (1000, 800)
 Screen = pygame.display.set_mode(ScreenSize)
 Game = pygame.display.set_caption("Don't Get Snaked!")
 
@@ -31,78 +31,113 @@ Clock = pygame.time.Clock()
 # Classes
 ##################
 
-class Snake(pygame.sprite.Sprite):
-
-    def __init__(self):
-        pygame.sprite.Sprite.__init__(self)
-        self.image = pygame.Surface((10, 10))
-        self.rect = self.image.get_rect()
-
-    def update(self, x, y):
-        self.rect.center = (x, y)
-
-
 class Trail(pygame.sprite.Sprite):
 
-    def __init__(self):
+    def __init__(self, x, y):
         pygame.sprite.Sprite.__init__(self)
         self.image = pygame.Surface((23, 23))
         self.image.fill(DARKGREEN)
         self.rect = self.image.get_rect()
         self.rect.center = (x, y)
 
+class Player(pygame.sprite.Sprite):
 
-def RotateSnake(surf, SnakeImg, SnakePosition, originPos, Angle):
-    # calcaulate the axis aligned bounding box of the rotated image
-    w, h = SnakeImg.get_size()
-    box = [pygame.math.Vector2(p) for p in [(0, 0), (w, 0), (w, -h), (0, -h)]]
-    box_rotate = [p.rotate(Angle) for p in box]
-    min_box = (min(box_rotate, key=lambda p: p[0])[0], min(box_rotate, key=lambda p: p[1])[1])
-    max_box = (max(box_rotate, key=lambda p: p[0])[0], max(box_rotate, key=lambda p: p[1])[1])
+    def __init__(self):
+        pygame.sprite.Sprite.__init__(self)
+        self.image = pygame.Surface((23, 23))
+        self.image.fill(RED)
 
-    # calculate the translation of the pivot
-    pivot = pygame.math.Vector2(originPos[0], -originPos[1])
-    pivot_rotate = pivot.rotate(Angle)
-    pivot_move = pivot_rotate - pivot
+    def RotateSnake(self, SnakeImg, SnakePosition, OriginPos, Angle):
+        '''
+        A function that finds the center (origin) of the image of the snake head and allows you to rotate it by Angle
+        :param SnakeImg:
+        :param SnakePosition:
+        :param OriginPos:
+        :param Angle:
+        :return:
+        '''
+        # calcaulate the axis aligned bounding Box of the rotated image
+        w, h = SnakeImg.get_size()
+        Box = [pygame.math.Vector2(p) for p in [(0, 0), (w, 0), (w, -h), (0, -h)]]
+        Box_rotate = [p.rotate(Angle) for p in Box]
+        min_Box = (min(Box_rotate, key=lambda p: p[0])[0], min(Box_rotate, key=lambda p: p[1])[1])
+        max_Box = (max(Box_rotate, key=lambda p: p[0])[0], max(Box_rotate, key=lambda p: p[1])[1])
 
-    # calculate the upper left origin of the rotated image
-    origin = (SnakePosition[0] - originPos[0] + min_box[0] - pivot_move[0],
-              SnakePosition[1] - originPos[1] - max_box[1] + pivot_move[1])
+        # calculate the translation of the Pivot
+        Pivot = pygame.math.Vector2(OriginPos[0], -OriginPos[1])
+        Pivot_rotate = Pivot.rotate(Angle)
+        Pivot_move = Pivot_rotate - Pivot
 
-    # get a rotated image
-    rotated_image = pygame.transform.rotate(SnakeImg, Angle)
+        # calculate the upper left Origin of the rotated image
+        Origin = (SnakePosition[0] - OriginPos[0] + min_Box[0] - Pivot_move[0],
+                  SnakePosition[1] - OriginPos[1] - max_Box[1] + Pivot_move[1])
 
-    # rotate and blit the image
-    surf.blit(rotated_image, origin)
+        # get a rotated image
+        RotatedImage = pygame.transform.rotate(SnakeImg, Angle)
 
+        return RotatedImage, Origin
 
-def SnakeDirection(Angle):
-    Angle
+    def Player(self, Screen, RotatedImage, Origin):
+        Screen.blit(self.image, (x-11,y-11))
+        Screen.blit(RotatedImage, Origin)
 
+    def DrawTrail(self):
+        AllTrails.add(Trail1)
+        AllTrails.draw(Screen)
+
+class Snake1(Player):
+
+    def __init__(self):
+        pygame.sprite.Sprite.__init__(self)
+
+    def Direction(Direction):
+        Direction = Direction % 360
+        if Direction == 0:
+            MoveDirction = (0, 6)
+            return MoveDirction
+        elif Direction == 90:
+            MoveDirction = (6, 0)
+            return MoveDirction
+        elif Direction == 180:
+            MoveDirction = (0, -6)
+            return MoveDirction
+        elif Direction == 270:
+            MoveDirction = (-6, 0)
+            return MoveDirction
+
+def Level1():
+    map = (pygame.draw.rect(Screen, RED, (0, 0, 400, ScreenSize[1])),
+            pygame.draw.rect(Screen, RED, (400, 0, 600, ScreenSize[1] / 3)),
+            pygame.draw.rect(Screen, RED, (500, 320, 600, ScreenSize[1])))
 
 ##################
 # Variables
 ##################
 
+'''
 # Random coordinates for the starting position of a player
-x = random.randint(0, ScreenSize[0])
-y = random.randint(0, ScreenSize[1])
+StartPos = (random.randint(0, ScreenSize[0]), random.randint(0, ScreenSize[1]))
+x = StartPos[0]
+y = StartPos[1]
+'''
+x = 450
+y = 0
 
-# Collect all sprites into a group
+# Collect all trails into a group
 AllTrails = pygame.sprite.Group()
-AllSnakes = pygame.sprite.Group()
 
-Player1 = Snake()
-AllSnakes.add(Player1)
+XMove = 0
+YMove = 1
 
-XVelocity = 0
-YVelocity = 1
-
-SnakeImg = pygame.image.load("snake_head.png")
+SnakeImg = pygame.image.load("nothing.png")
 w, h = SnakeImg.get_size()
 
 Angle = 0
-Direction = 0
+
+MoveDirction1 = (0,1)
+MoveDirction2 = (0,1)
+
+Level = 1
 
 ##################
 # Main Program
@@ -117,43 +152,44 @@ while CarryOn:
         if event.type == pygame.QUIT:  # If user clicked close
             CarryOn = False  # Flag that we are done so we exit this loop
         elif event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_LEFT:
-                Angle += 90
-                Direction -= 90
+            if event.key == pygame.K_UP:
+                Angle = 0
+                MoveDirction1 = Snake1.Direction(Angle)
             elif event.key == pygame.K_RIGHT:
-                Angle -= 90
-                Direction += 90
+                Angle = 270
+                MoveDirction1 = Snake1.Direction(Angle)  # Returns (x, y) MoveDirction
+            elif event.key == pygame.K_DOWN:
+                Angle = 180
+                MoveDirction1 = Snake1.Direction(Angle)
+            elif event.key == pygame.K_LEFT:
+                Angle = 90
+                MoveDirction1 = Snake1.Direction(Angle)
 
     Screen.fill(BLACK)
 
-    Trail1 = Trail()
-    AllTrails.add(Trail1)
-    AllTrails.draw(Screen)
+    if Level == 1:
+        map = (pygame.draw.rect(Screen, RED, (0, 0, 400, ScreenSize[1])),
+               pygame.draw.rect(Screen, RED, (400, 0, 600, ScreenSize[1] / 3)),
+               pygame.draw.rect(Screen, RED, (500, 320, 600, ScreenSize[1])))
+    else:
+        print("Level2")
 
-    Direction = Direction % 360
-    if Direction==0:
-        XVelocity = 0
-        YVelocity = 1
-    elif Direction==90:
-        XVelocity = -1
-        YVelocity = 0
-    elif Direction==180:
-        XVelocity = 0
-        YVelocity = -1
-    elif Direction==270:
-        XVelocity = 1
-        YVelocity = 0
-
-    x = (x - XVelocity) % (ScreenSize[0])
-    y = (y - YVelocity) % (ScreenSize[1])  # Increase the y position by 1 each time, within the Screensize
-
-    AllSnakes.update(x, y)
-    AllSnakes.draw(Screen)
+    x = (x - MoveDirction1[0]) % (ScreenSize[0])
+    y = (y - MoveDirction1[1]) % (ScreenSize[1])
 
     SnakePosition = (x, y)
+    Player1 = Player()
 
-    RotateSnake(Screen, SnakeImg, SnakePosition, (w / 2, h / 2), Angle)
+    Trail1 = Trail(x, y)
+    for i in map:
+        if Trail1.rect.colliderect(i):
+            print(1)
 
+    Player1.DrawTrail()
+    Rotate = Player1.RotateSnake(SnakeImg, SnakePosition, (w / 2, h / 2), Angle)
+    Player1.Player(Screen, Rotate[0], Rotate[1])
+
+    # Display changes
     pygame.display.flip()
 
     # --- Limit to 60 frames per second

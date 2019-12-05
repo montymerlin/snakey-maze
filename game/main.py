@@ -47,6 +47,9 @@ class Player(pygame.sprite.Sprite):
         self.image = pygame.Surface((23, 23))
         self.image.fill(RED)
 
+    def Player(self, Screen, RotatedImage, Origin):
+        self.rect = Screen.blit(RotatedImage, Origin)
+
     def RotateSnake(self, SnakeImg, SnakePosition, OriginPos, Angle):
         '''
         A function that finds the center (origin) of the image of the snake head and allows you to rotate it by Angle
@@ -77,20 +80,7 @@ class Player(pygame.sprite.Sprite):
 
         return RotatedImage, Origin
 
-    def Player(self, Screen, RotatedImage, Origin):
-        Screen.blit(self.image, (x-11,y-11))
-        Screen.blit(RotatedImage, Origin)
-
-    def DrawTrail(self):
-        AllTrails.add(Trail1)
-        AllTrails.draw(Screen)
-
-class Snake1(Player):
-
-    def __init__(self):
-        pygame.sprite.Sprite.__init__(self)
-
-    def Direction(Direction):
+    def Direction(self, Direction):
         Direction = Direction % 360
         if Direction == 0:
             MoveDirction = (0, 2)
@@ -108,21 +98,18 @@ class Snake1(Player):
 # Nice class to hold a wall rect
 class Wall(object):
 
-    def __init__(self, pos):
-        walls.append(self)
-        self.rect = pygame.Rect(pos[0], pos[1], 30, 30)
+    def __init__(self, x, y):
+        Walls.append(self)
+        self.rect = pygame.Rect(x, y, 30, 30)
 
 ##################
 # Variables
 ##################
 
-# Collect all trails into a group
-AllTrails = pygame.sprite.Group()
-
 XMove = 0
 YMove = 2
 
-SnakeImg = pygame.image.load("nothing.png")
+SnakeImg = pygame.image.load("snake_head.png")
 w, h = SnakeImg.get_size()
 
 Angle = 0
@@ -183,26 +170,20 @@ level = [
     "00000000  00000000000000000000",
 ]
 
-walls = []
-walls2 = []
+Walls = []
+Map = []
 
 x = y = 0
 for row in level:
     for col in row:
         if col == "0":
-            Wall((x, y))
+            Wall(x, y)
         if col == "E":
             CompleteLevel = pygame.draw.rect(Screen, BLUE, (x, y, 16, 16))
         x += 30
     y += 30
     x = 0
 
-'''
-# Random coordinates for the starting position of a player
-StartPos = (random.randint(0, ScreenSize[0]), random.randint(0, ScreenSize[1]))
-x = StartPos[0]
-y = StartPos[1]
-'''
 x = 270
 y = 0
 
@@ -211,6 +192,8 @@ y = 0
 ##################
 
 CarryOn = True  # The loop will carry on until the user exit the game (e.g. clicks the close button).
+Player1 = Player()
+AllTrails = pygame.sprite.Group()
 
 while CarryOn:
     # --- Main event loop
@@ -222,39 +205,45 @@ while CarryOn:
             if event.key == pygame.K_UP:
                 if Angle != 180:
                     Angle = 0
-                    MoveDirction1 = Snake1.Direction(Angle)
+                    MoveDirction1 = Player().Direction(Angle)
             elif event.key == pygame.K_RIGHT:
                 if Angle != 90:
                     Angle = 270
-                    MoveDirction1 = Snake1.Direction(Angle)  # Returns (x, y) MoveDirction
+                    MoveDirction1 = Player().Direction(Angle)  # Returns (x, y) MoveDirction
             elif event.key == pygame.K_DOWN:
                 if Angle != 0:
                     Angle = 180
-                    MoveDirction1 = Snake1.Direction(Angle)
+                    MoveDirction1 = Player().Direction(Angle)
             elif event.key == pygame.K_LEFT:
                 if Angle != 270:
                     Angle = 90
-                    MoveDirction1 = Snake1.Direction(Angle)
+                    MoveDirction1 = Player().Direction(Angle)
 
 
-    for wall in walls:
-        walls2.append(pygame.draw.rect(Screen, RED, wall.rect))
+    for Block in Walls:
+        Map.append(pygame.draw.rect(Screen, RED, Block.rect))
 
     x = (x - MoveDirction1[0]) % (ScreenSize[0])
     y = (y - MoveDirction1[1]) % (ScreenSize[1])
 
-    SnakePosition = (x, y)
-    Player1 = Player()
-    Trail1 = Trail(x, y)
 
-    for i in walls2:
+
+    print(AllTrails.sprites())
+    Trail1 = Trail(x, y)
+    AllTrails.add(Trail1)
+    AllTrails.draw(Screen)
+    print(AllTrails.sprites())
+
+    SnakePosition = (x, y)
+    Rotate = Player1.RotateSnake(SnakeImg, SnakePosition, (w / 2, h / 2), Angle) # Returns the rotated SnakeImg and the center (Origin) of that image
+    Player1.Player(Screen, Rotate[0], Rotate[1])
+
+    for i in Map:
         if Trail1.rect.colliderect(i):
             x = 270
             y = 0
-
-    Player1.DrawTrail()
-    Rotate = Player1.RotateSnake(SnakeImg, SnakePosition, (w / 2, h / 2), Angle)
-    Player1.Player(Screen, Rotate[0], Rotate[1])
+            AllTrails.empty()
+            print(AllTrails.sprites())
 
     # Display changes
     pygame.display.flip()

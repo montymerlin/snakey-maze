@@ -19,7 +19,7 @@ DARKGREEN = (70, 180, 80)
 RED = (255, 0, 0)
 
 # Open a new window
-ScreenSize = (1000, 800)
+ScreenSize = (900, 660)
 Screen = pygame.display.set_mode(ScreenSize)
 Game = pygame.display.set_caption("Don't Get Snaked!")
 
@@ -93,41 +93,34 @@ class Snake1(Player):
     def Direction(Direction):
         Direction = Direction % 360
         if Direction == 0:
-            MoveDirction = (0, 6)
+            MoveDirction = (0, 2)
             return MoveDirction
         elif Direction == 90:
-            MoveDirction = (6, 0)
+            MoveDirction = (2, 0)
             return MoveDirction
         elif Direction == 180:
-            MoveDirction = (0, -6)
+            MoveDirction = (0, -2)
             return MoveDirction
         elif Direction == 270:
-            MoveDirction = (-6, 0)
+            MoveDirction = (-2, 0)
             return MoveDirction
 
-def Level1():
-    map = (pygame.draw.rect(Screen, RED, (0, 0, 400, ScreenSize[1])),
-            pygame.draw.rect(Screen, RED, (400, 0, 600, ScreenSize[1] / 3)),
-            pygame.draw.rect(Screen, RED, (500, 320, 600, ScreenSize[1])))
+# Nice class to hold a wall rect
+class Wall(object):
+
+    def __init__(self, pos):
+        walls.append(self)
+        self.rect = pygame.Rect(pos[0], pos[1], 30, 30)
 
 ##################
 # Variables
 ##################
 
-'''
-# Random coordinates for the starting position of a player
-StartPos = (random.randint(0, ScreenSize[0]), random.randint(0, ScreenSize[1]))
-x = StartPos[0]
-y = StartPos[1]
-'''
-x = 450
-y = 0
-
 # Collect all trails into a group
 AllTrails = pygame.sprite.Group()
 
 XMove = 0
-YMove = 1
+YMove = 2
 
 SnakeImg = pygame.image.load("nothing.png")
 w, h = SnakeImg.get_size()
@@ -138,6 +131,80 @@ MoveDirction1 = (0,1)
 MoveDirction2 = (0,1)
 
 Level = 1
+
+# Holds the level layout in a list of strings.
+level = [
+    "000000000000000000000000000000",
+    "000000000000000000000000000000",
+    "000000000000000000000000000000",
+    "000000000000000000000000000000",
+    "00000000                    EE",
+    "00000000  00000000000000000000",
+    "00000000  00000000000000000000",
+    "00000000  00000000000000000000",
+    "00000000  00000000000000000000",
+    "00000000  00000000000000000000",
+    "00000000  00000000000000000000",
+    "00000000  00000000000000000000",
+    "00000000  00000000000000000000",
+    "00000000  00000000000000000000",
+    "00000000  00000000000000000000",
+    "00000000  00000000000000000000",
+    "00000000  00000000000000000000",
+    "00000000  00000000000000000000",
+    "00000000  00000000000000000000",
+    "00000000  00000000000000000000",
+    "00000000  00000000000000000000",
+    "00000000  00000000000000000000",
+]
+
+level = [
+    "000000000000000000000000000000",
+    "000000000000000000000000000000",
+    "000000000000000000000000000000",
+    "000000000000000000000000000000",
+    "00000000                    EE",
+    "00000000  00000000000000000000",
+    "00000000  00000000000000000000",
+    "00000000  00000000000000000000",
+    "00000000  00000000000000000000",
+    "00000000  00000000000000000000",
+    "00000000  00000000000000000000",
+    "00000000  00000000000000000000",
+    "00000000  00000000000000000000",
+    "0000      00000000000000000000",
+    "0000  000000000000000000000000",
+    "0000  000000000000000000000000",
+    "0000  000000000000000000000000",
+    "0000  000000000000000000000000",
+    "0000      00000000000000000000",
+    "0000      00000000000000000000",
+    "00000000  00000000000000000000",
+    "00000000  00000000000000000000",
+]
+
+walls = []
+walls2 = []
+
+x = y = 0
+for row in level:
+    for col in row:
+        if col == "0":
+            Wall((x, y))
+        if col == "E":
+            CompleteLevel = pygame.draw.rect(Screen, BLUE, (x, y, 16, 16))
+        x += 30
+    y += 30
+    x = 0
+
+'''
+# Random coordinates for the starting position of a player
+StartPos = (random.randint(0, ScreenSize[0]), random.randint(0, ScreenSize[1]))
+x = StartPos[0]
+y = StartPos[1]
+'''
+x = 270
+y = 0
 
 ##################
 # Main Program
@@ -153,37 +220,37 @@ while CarryOn:
             CarryOn = False  # Flag that we are done so we exit this loop
         elif event.type == pygame.KEYDOWN:
             if event.key == pygame.K_UP:
-                Angle = 0
-                MoveDirction1 = Snake1.Direction(Angle)
+                if Angle != 180:
+                    Angle = 0
+                    MoveDirction1 = Snake1.Direction(Angle)
             elif event.key == pygame.K_RIGHT:
-                Angle = 270
-                MoveDirction1 = Snake1.Direction(Angle)  # Returns (x, y) MoveDirction
+                if Angle != 90:
+                    Angle = 270
+                    MoveDirction1 = Snake1.Direction(Angle)  # Returns (x, y) MoveDirction
             elif event.key == pygame.K_DOWN:
-                Angle = 180
-                MoveDirction1 = Snake1.Direction(Angle)
+                if Angle != 0:
+                    Angle = 180
+                    MoveDirction1 = Snake1.Direction(Angle)
             elif event.key == pygame.K_LEFT:
-                Angle = 90
-                MoveDirction1 = Snake1.Direction(Angle)
+                if Angle != 270:
+                    Angle = 90
+                    MoveDirction1 = Snake1.Direction(Angle)
 
-    Screen.fill(BLACK)
 
-    if Level == 1:
-        map = (pygame.draw.rect(Screen, RED, (0, 0, 400, ScreenSize[1])),
-               pygame.draw.rect(Screen, RED, (400, 0, 600, ScreenSize[1] / 3)),
-               pygame.draw.rect(Screen, RED, (500, 320, 600, ScreenSize[1])))
-    else:
-        print("Level2")
+    for wall in walls:
+        walls2.append(pygame.draw.rect(Screen, RED, wall.rect))
 
     x = (x - MoveDirction1[0]) % (ScreenSize[0])
     y = (y - MoveDirction1[1]) % (ScreenSize[1])
 
     SnakePosition = (x, y)
     Player1 = Player()
-
     Trail1 = Trail(x, y)
-    for i in map:
+
+    for i in walls2:
         if Trail1.rect.colliderect(i):
-            print(1)
+            x = 270
+            y = 0
 
     Player1.DrawTrail()
     Rotate = Player1.RotateSnake(SnakeImg, SnakePosition, (w / 2, h / 2), Angle)

@@ -1,0 +1,6 @@
+__pycache__/
+.DS_Store
+.venv/
+web/build/web-cache/
+web/build/version.txt
+game/gota.otf

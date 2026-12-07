@@ -2,8 +2,13 @@ import pygame
 import time
 import random
 import math
+import os  # 2026 fix: find head.png and the font next to this file
+import sys  # 2026 fix: exit cleanly when the window is closed
 
 pygame.init()
+
+# 2026 fix: load files from this folder, wherever the game is started from
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 ##################
 # Global Vairables
@@ -89,8 +94,15 @@ class Player(pygame.sprite.Sprite):
 # Functions
 ##################
 
+Fonts = {}  # 2026 fix: load each font size once, not from disk every frame
+# 2026 fix: the 2019 font, Gota, has no known licence, so the shared copy uses
+# Righteous (SIL Open Font License); a local gota.otf is still used if present
+FONTFILE = 'gota.otf' if os.path.exists(os.path.join(HERE, 'gota.otf')) else 'Righteous-Regular.ttf'
+
 def DisplayText(Text, Position, FontSize):
-    Font = pygame.font.Font('gota.otf', FontSize) # Create a font object of size 32 loading from font file
+    if FontSize not in Fonts:
+        Fonts[FontSize] = pygame.font.Font(os.path.join(HERE, FONTFILE), FontSize)
+    Font = Fonts[FontSize] # Create a font object of size 32 loading from font file
     Text = Font.render(Text, True, BLACK, RED)
     TextRect = Text.get_rect()
     TextRect.center = (Position[0], Position[1])
@@ -100,7 +112,7 @@ def DisplayText(Text, Position, FontSize):
 # Variables
 ##################
 
-SnakeImg = pygame.image.load("head.png")
+SnakeImg = pygame.image.load(os.path.join(HERE, "head.png"))  # 2026 fix: redrawn by make_head.py
 w, h = SnakeImg.get_size()
 
 Angle = 0
@@ -202,6 +214,9 @@ Level5 = [
 
 Levels = [Level1, Level2, Level3, Level4, Level5]
 
+# 2026 fix: where the snake starts, by level number; any level not listed starts at (140, 645)
+StartPositions = {5: (540, 517)}
+
 Level=0
 
 ActionText = ""
@@ -237,8 +252,15 @@ for lev in Levels:
         x = 0
 
     # Starting Position of Snake
-    x = 140
-    y = 645
+    # 2026 fix: level 5 starts in the middle of its spiral. From the shared start below,
+    # the exit was straight ahead, so the "Very Hard" level was won in a second.
+    StartX, StartY = StartPositions.get(Level, (140, 645))
+    x = StartX
+    y = StartY
+
+    # 2026 fix: start every level heading up; the last level's direction used to carry over
+    Angle = 0
+    MoveDirction = Player().Direction(Angle, Speed)
 
     CarryOn = True
 
@@ -249,6 +271,7 @@ for lev in Levels:
             if event.type == pygame.QUIT:  # If user clicked close
                 CarryOn = False
                 pygame.quit()
+                sys.exit()  # 2026 fix: without this the loop drew on a closed window and crashed
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_UP:
                     if Angle != 180:
@@ -295,11 +318,20 @@ for lev in Levels:
 
         for square in Walls:
             if Player1.rect.colliderect(square):
-                x = 140
-                y = 630
+                x = StartX  # 2026 fix: back to this level's start (was always 140, 630)
+                y = StartY - 15
                 Speed = 3
                 Angle = 0
                 MoveDirction = Player().Direction(Angle, Speed)
+                # 2026 restore: as the December 2019 report describes, a crash wipes
+                # the old trail and redraws the map, so only the current go shows
+                SCREEN.fill(BLACK)
+                for Rect in Walls:
+                    pygame.draw.rect(SCREEN, RED, Rect)
+                for Rect in SpeedPower:
+                    pygame.draw.rect(SCREEN, WHITE, Rect)
+                for Rect in CompleteLevel:
+                    pygame.draw.rect(SCREEN, GOLD, Rect)
 
         for square in SpeedPower:
             if Player1.rect.colliderect(square):
@@ -321,6 +353,18 @@ for lev in Levels:
 
         # --- Limit to 60 frames per second
         CLOCK.tick(60)
+
+# 2026 addition: an end screen, so finishing the last level doesn't look like a crash
+SCREEN.fill(BLACK)
+DisplayText("You escaped Snakey Maze!", (SCREENSIZE[0] / 2, SCREENSIZE[1] / 2 - 30), 40)
+DisplayText("Time: " + str(int(pygame.time.get_ticks() / 1000)) + " seconds", (SCREENSIZE[0] / 2, SCREENSIZE[1] / 2 + 30), 30)
+pygame.display.flip()
+Waiting = True
+while Waiting:
+    for event in pygame.event.get():
+        if event.type in (pygame.QUIT, pygame.KEYDOWN):
+            Waiting = False
+    CLOCK.tick(30)
 
 # Once we have exited the main program loop we can stop the game engine:
 pygame.quit()
